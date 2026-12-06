@@ -1,0 +1,30 @@
+name: comparator
+on: workflow_dispatch
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build verifier tools at the benchmark's pinned revisions
+        run: |
+          mkdir -p "$HOME/.local/bin" /tmp/ci && cd /tmp/ci
+          git clone https://github.com/leanprover/lean4export.git && git -C lean4export checkout --detach 4e7915201d3f9f04470d9eae002fa695f7cdc589
+          (cd lean4export && elan override set leanprover/lean4:v4.32.2 && lake build lean4export && install -m 0755 .lake/build/bin/lean4export "$HOME/.local/bin/")
+          git clone https://github.com/robsimmons/nanoda_lib.git && git -C nanoda_lib checkout --detach 68d5ca9db226849b41a6fff59d796ff19d0a8840
+          (cd nanoda_lib && cargo build --locked --release && install -m 0755 target/release/nanoda_bin "$HOME/.local/bin/")
+          GO111MODULE=on go install github.com/zouuup/landrun/cmd/landrun@5ed4a3db3a4ad930d577215c6b9abaa19df7f99f
+          git clone https://github.com/leanprover/comparator.git && git -C comparator checkout --detach 789279735fe44c1c05dc54bb9f46ba4d9b8c7611
+          (cd comparator && lake build lean4export comparator && install -m 0755 .lake/build/bin/comparator "$HOME/.local/bin/")
+      - name: Mathlib cache
+        run: lake exe cache get
+      - name: lake test (build, Comparator, nanoda, Lean kernel)
+        run: lake test 2>&1 | tee comparator.log
