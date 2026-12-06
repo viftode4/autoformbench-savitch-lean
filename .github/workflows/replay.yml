@@ -16,6 +16,6 @@ jobs:
         run: lake build Solution
       - name: Axioms of the graded declarations
         run: |
-          printf 'import Solution\n#print axioms L_subset_P\n#print axioms NL_subset_SPACE_logSquared\n' > /tmp/Ax.lean
+          printf 'import Solution\n#print axioms Autoform_Introduction_to_the_Theory_of_Computation_computation_NL_subset_SPACE_logSquared.L_subset_P\n#print axioms Autoform_Introduction_to_the_Theory_of_Computation_computation_NL_subset_SPACE_logSquared.NL_subset_SPACE_logSquared\n' > /tmp/Ax.lean
           lake env lean /tmp/Ax.lean | tee axioms.txt
           ! grep -q sorryAx axioms.txt
