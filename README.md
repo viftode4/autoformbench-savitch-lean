@@ -54,3 +54,6 @@ lake test
 `Challenge.lean` and `ChallengeDeps.lean` are Meta's, CC BY-NC 4.0, included unchanged for comparison.
 The AutoformBench README says it releases no gold proofs; if the maintainers prefer this not be public,
 say so in an issue and it will be removed.
+
+## Public replay
+The full `lake test` (Comparator + nanoda + Lean kernel, tools built at the benchmark's pinned revisions) passed on a clean public GitHub runner on 6 Dec 2026: https://github.com/viftode4/autoformbench-savitch-lean/actions/runs/47658031206 (`comparator.yml`, manual dispatch; rerun it yourself with one click).
